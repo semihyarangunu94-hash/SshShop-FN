@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ssh/fnacc</title>
+<meta name="description" content="ssh/fnacc : la communauté et sa mini-boutique. Soutiens la communauté avec la Mystery Box.">
+<meta name="claude:search" content="Site vitrine et mini-boutique nommé ssh/fnacc, fond spatial sombre avec flocons animés. On peut changer la couleur du thème (violet, vert, rose, bleu) et passer en mode clair. Cartes produits, panier et menu mobile.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--acc:#a855f7;--bg:#05030b;--card:#0e0a1a;--txt:#e9e4f5;--mut:#9a92b3;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-mode="light"]{--bg:#f5f3fb;--card:#fff;--txt:#1b1530;--mut:#6a6285;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--acc) 25%,transparent),transparent 45%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;transition:.4s}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1;max-width:900px;margin:auto;padding:0 18px}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.logo{font-weight:800;font-size:1.4rem;color:var(--acc)}
+nav{display:flex;gap:18px;align-items:center}
+nav a{color:var(--txt);text-decoration:none}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:12px 22px;font-size:1rem;cursor:pointer;box-shadow:0 0 20px color-mix(in srgb,var(--acc) 50%,transparent)}
+.ghost{background:transparent;border:1px solid var(--acc);color:var(--acc);box-shadow:none}
+.round{width:42px;height:42px;padding:0;font-size:1.1rem}
+#burger{display:none}
+@media(max-width:600px){#burger{display:inline-block}nav:not(.open) #login{display:none}nav a{display:none}nav.open{position:absolute;top:70px;left:18px;right:18px;z-index:30;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--acc);padding:18px;border-radius:16px;box-shadow:0 10px 40px #000a}nav.open a{display:block}}
+h1{font-size:clamp(2rem,6vw,3.2rem);color:var(--acc);margin:50px 0 10px}
+.sub{color:var(--mut);margin-bottom:24px}
+.themes{display:flex;gap:10px;align-items:center;margin:26px 0;flex-wrap:wrap}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--txt);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:30px 0}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:18px;padding:14px}
+.img{height:130px;border-radius:12px;background:linear-gradient(135deg,var(--acc),#0004);display:grid;place-items:center;font-size:2.4rem}
+.box{height:170px;position:relative;overflow:hidden;background:linear-gradient(135deg,#2f8bff,#2a4dff);align-content:center}
+.box::before,.box::after{content:"";position:absolute;width:90px;height:14px;background:#5de0ff;transform:rotate(25deg);top:20px;left:-20px}
+.box::after{top:auto;bottom:25px;left:auto;right:-20px}
+.gift{position:absolute;inset:0;display:grid;place-items:center;font-size:5.5rem;opacity:.85}
+.bt,.ba{position:relative;z-index:1;font-weight:900;color:#fff;text-shadow:0 3px 0 #0007}
+.bt{font-size:1.6rem;color:#d3d8e2}.ba{font-size:1.8rem}
+.card h3{margin:12px 0 4px;color:var(--acc)}
+.card p{margin:0 0 10px;color:var(--mut);font-size:.9rem}
+.row{display:flex;justify-content:space-between;align-items:center}
+header{z-index:20}
+#modal{display:none;position:fixed;inset:0;z-index:50;background:#000a;place-items:center;padding:18px}
+#mbox{background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 40px color-mix(in srgb,var(--acc) 40%,transparent)}
+#mbox input{padding:13px;border-radius:12px;border:1px solid var(--mut);background:transparent;color:var(--txt);font-size:1rem}
+#mbox h3{margin:0;color:var(--acc)}
+.tabs{display:flex;gap:8px}.tabs .btn{flex:1;padding:10px 6px;font-size:.9rem}
+#msg{color:var(--mut)}
+footer{padding:40px 18px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <div class="logo">ssh/fnacc</div>
+  <nav id="nav"><a href="#home">Maison</a><a href="#produits">Produits</a><a href="#statut">Statut</a>
+    <button class="btn ghost" id="login">Connexion</button>
+    <button class="btn ghost round" id="mode" title="Mode clair/sombre">☀</button>
+    <button class="btn round" id="cart">🛒<small id="count"></small></button>
+  </nav>
+  <button class="btn ghost round" id="burger">☰</button>
+</header>
+<main>
+  <section id="home">
+    <h1>Bienvenue sur ssh/fnacc</h1>
+    <div class="sub"></div>
+    <button class="btn" onclick="location.hash='produits'">Acheter maintenant</button>
+    <button class="btn ghost">À propos de nous</button>
+    <div class="themes">Couleur :
+      <span class="dot" style="background:#a855f7" data-c="#a855f7"></span>
+      <span class="dot" style="background:#22e58a" data-c="#22e58a"></span>
+      <span class="dot" style="background:#ff4fa3" data-c="#ff4fa3"></span>
+      <span class="dot" style="background:#3b82f6" data-c="#3b82f6"></span>
+      <span class="dot" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)" id="rainbow" title="Arc-en-ciel"></span>
+    </div>
+  </section>
+  <section id="produits"><div class="grid" id="grid"></div></section>
+  <section id="statut"><div class="card"><h3>Statut</h3><p>Tous les services sont opérationnels ✅</p></div></section>
+</main>
+<div id="modal"><div id="mbox"></div></div>
+<footer>© 2026 ssh/fnacc</footer>
+<script>
+const items=[["🎁","Mystery Box","Soutiens la communauté ssh/fnacc",3]];
+let n=0;const $=s=>document.querySelector(s),root=document.documentElement;
+$("#grid").innerHTML=items.map((p,i)=>`<div class="card"><div class="img${i==0?" box":""}">${i==0?'<div class="gift">🎁</div><div class="bt">MYSTERY BOX</div>':p[0]}</div><h3>${p[1]}</h3><p>${p[2]}</p><div class="row"><b>${p[3].toFixed(2)} $</b><button class="btn" data-i="${i}">Ajouter</button></div></div>`).join("");
+const PAYPAL_ME="sshfnaccs"; // ton pseudo PayPal.me, ex. "monpseudo"
+const cart={};
+function cnt(){const t=Object.values(cart).reduce((a,b)=>a+b,0);$("#count").textContent=t?" "+t:""}
+$("#grid").onclick=e=>{const k=e.target.dataset.i;if(k!==undefined){cart[k]=(cart[k]||0)+1;cnt();e.target.textContent="Ajouté ✓";setTimeout(()=>e.target.textContent="Ajouter",900)}};
+function drawPay(tot){const b=$("#mbox");
+const pay=PAYPAL_ME?`<a class="btn" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.paypal.me/${encodeURIComponent(PAYPAL_ME)}/${tot.toFixed(2)}USD">Payer avec PayPal</a><small>Tu seras redirigé vers PayPal. Si le montant n’est pas rempli, saisis <b>${tot.toFixed(2)} USD</b>. Ne saisis jamais ta carte sur ce site.</small>`:`<p>Le paiement sera bientôt disponible.</p>`;
+b.innerHTML=`<h3>Paiement</h3><div class="row"><b>Total à payer</b><b>${tot.toFixed(2)} $</b></div>${pay}<button class="btn ghost" id="bk">Retour au panier</button>`;
+$("#bk").onclick=drawCart}
+function drawCart(){const b=$("#mbox"),ks=Object.keys(cart);
+if(!ks.length){b.innerHTML=`<h3>Mon panier</h3><p>Ton panier est vide.</p><button class="btn ghost" id="cl">Fermer</button>`}
+else{let tot=0;const rows=ks.map(k=>{const p=items[k],q=cart[k];tot+=p[3]*q;return `<div class="row" style="gap:10px"><span>${p[0]} ${p[1]} × ${q}</span><span><b>${(p[3]*q).toFixed(2)} $</b> <button class="btn ghost round" data-d="${k}">−</button></span></div>`}).join("");
+b.innerHTML=`<h3>Mon panier</h3>${rows}<div class="row"><b>Total</b><b>${tot.toFixed(2)} $</b></div><button class="btn" id="ok">Passer au paiement</button><button class="btn ghost" id="cl">Fermer</button><small id="msg">Démo : le paiement n’est pas encore branché.</small>`;
+b.querySelectorAll("[data-d]").forEach(d=>d.onclick=()=>{const k=d.dataset.d;if(--cart[k]<=0)delete cart[k];cnt();drawCart()});
+$("#ok").onclick=()=>drawPay(tot)}
+$("#cl").onclick=()=>$("#modal").style.display="none"}
+$("#cart").onclick=()=>{$("#modal").style.display="grid";$("#nav").classList.remove("open");drawCart()};
+document.querySelectorAll("[data-c]").forEach(d=>d.onclick=()=>{clearInterval(rb);root.style.setProperty("--acc",d.dataset.c)});
+let rb,h=0;$("#rainbow").onclick=()=>{clearInterval(rb);rb=setInterval(()=>{h=(h+2)%360;root.style.setProperty("--acc",`hsl(${h} 85% 60%)`)},60)};
+$("#mode").onclick=()=>{const l=root.dataset.mode==="light";root.dataset.mode=l?"dark":"light";$("#mode").textContent=l?"☀":"🌙"};
+let user=null,tab="in";try{user=localStorage.getItem("fn_user")}catch(e){}
+const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function ui(){$("#login").textContent=user?"👤 "+user:"Connexion"}ui();
+function draw(){const b=$("#mbox");
+if(user){b.innerHTML=`<h3>Bonjour ${esc(user)} 👋</h3><p>Tu es connecté.</p><button class="btn" id="out">Se déconnecter</button><button class="btn ghost" id="cl">Fermer</button>`;
+$("#out").onclick=()=>{user=null;try{localStorage.removeItem("fn_user")}catch(e){}ui();draw()};}
+else{b.innerHTML=`<div class="tabs"><button class="btn ${tab=="in"?"":"ghost"}" id="t1">Se connecter</button><button class="btn ${tab=="up"?"":"ghost"}" id="t2">Créer un compte</button></div>${tab=="up"?'<input id="u" placeholder="Pseudo">':""}<input id="e" type="email" placeholder="E-mail"><input id="p" type="password" placeholder="Mot de passe (6 caractères min.)"><button class="btn" id="go">${tab=="in"?"Connexion":"Créer mon compte"}</button><button class="btn ghost" id="cl">Fermer</button><small id="msg">Démo visuelle : aucun serveur, rien n’est envoyé.</small>`;
+$("#t1").onclick=()=>{tab="in";draw()};$("#t2").onclick=()=>{tab="up";draw()};
+$("#go").onclick=()=>{const e=$("#e").value.trim(),p=$("#p").value,u=tab=="up"?$("#u").value.trim():e.split("@")[0];
+if(!e.includes("@")||p.length<6||!u){$("#msg").textContent="Vérifie ton e-mail, ton pseudo et ton mot de passe (6 caractères min.).";return}
+user=u;try{localStorage.setItem("fn_user",u)}catch(x){}ui();draw()};}
+$("#cl").onclick=()=>$("#modal").style.display="none"}
+$("#login").onclick=()=>{$("#modal").style.display="grid";$("#nav").classList.remove("open");draw()};
+$("#modal").onclick=e=>{if(e.target.id=="modal")e.target.style.display="none"};
+$("#burger").onclick=()=>$("#nav").classList.toggle("open");
+const c=$("#snow"),x=c.getContext("2d");let f=[];
+function rs(){c.width=innerWidth;c.height=innerHeight}rs();addEventListener("resize",rs);
+for(let i=0;i<90;i++)f.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*3+1,v:Math.random()*.8+.3});
+(function t(){x.clearRect(0,0,c.width,c.height);x.fillStyle="rgba(200,200,255,.7)";f.forEach(p=>{p.y+=p.v;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(t)})();
+</script>
+</body>
+</html>
